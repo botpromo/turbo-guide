@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>East Win Demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,Arial;
+  background:#0a0f1c;
+  color:#e5e7eb;
+}
+.hidden{display:none}
+
+/* HEADER */
+.header{
+  background:#020617;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #1f2937;
+}
+.logo{font-weight:700}
+
+/* MAIN */
+.page{
+  max-width:430px;
+  margin:auto;
+  padding:12px;
+  padding-bottom:70px;
+}
+
+/* WALLET BAR */
+.walletbar{
+  background:#111827;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+}
+
+/* BUTTON */
+.btn{
+  background:#16a34a;
+  color:#fff;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  width:100%;
+  margin-top:8px;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:#111827;
+  color:#fff;
+  margin-top:8px;
+}
+
+/* BOTTOM NAV */
+.nav{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:#020617;
+  display:flex;
+  border-top:1px solid #1f2937;
+}
+.nav div{
+  flex:1;
+  text-align:center;
+  padding:10px 0;
+  font-size:12px;
+  opacity:.6;
+}
+.nav .active{opacity:1;color:#38bdf8}
+
+/* GAME */
+.timer{font-size:40px;text-align:center;margin:10px 0}
+.colors{display:flex;gap:8px}
+.colors button{
+  flex:1;
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  color:#fff;
+}
+.red{background:#dc2626}
+.green{background:#16a34a}
+.violet{background:#7c3aed}
+
+/* POPUP */
+.popup{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.pop{
+  background:linear-gradient(180deg,#fb923c,#ef4444);
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  width:80%;
+}
+.ticket{
+  background:#fff;color:#000;
+  border-radius:10px;
+  padding:10px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="logo">EAST WIN</div>
+  <div>UID: 102938</div>
+</div>
+
+<!-- WINGO -->
+<div class="page" id="wingo">
+  <div class="walletbar">
+    <div>Wallet</div>
+    <div>₹ <span id="wallet">5000</span></div>
+  </div>
+
+  <div>Period: <span id="period">202601060001</span></div>
+  <div class="timer" id="timer">30</div>
+
+  <div class="colors">
+    <button class="green" onclick="bet('Green')">Green</button>
+    <button class="violet" onclick="bet('Violet')">Violet</button>
+    <button class="red" onclick="bet('Red')">Red</button>
+  </div>
+
+  <input id="amt" type="number" value="100">
+</div>
+
+<!-- WALLET -->
+<div class="page hidden" id="walletPage">
+  <h3>Wallet</h3>
+  <div class="walletbar">
+    <div>Balance</div>
+    <div>₹ <span id="wallet2">5000</span></div>
+  </div>
+</div>
+
+<!-- DEPOSIT -->
+<div class="page hidden" id="deposit">
+  <h3>Deposit (Demo)</h3>
+  <input id="depAmt" placeholder="Enter coins">
+  <button class="btn" onclick="deposit()">Add Coins</button>
+</div>
+
+<!-- WITHDRAW -->
+<div class="page hidden" id="withdraw">
+  <h3>Withdraw (Demo)</h3>
+  <input id="wdAmt" placeholder="Enter coins">
+  <button class="btn" onclick="withdraw()">Withdraw Coins</button>
+</div>
+
+<!-- PROFILE -->
+<div class="page hidden" id="profile">
+  <h3>Profile</h3>
+  <p>Name: Demo User</p>
+  <p>Level: VIP 1</p>
+  <p>Status: Active</p>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="active" onclick="show('wingo',this)">Wingo</div>
+  <div onclick="show('walletPage',this)">Wallet</div>
+  <div onclick="show('deposit',this)">Deposit</div>
+  <div onclick="show('profile',this)">Profile</div>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="pop">
+    <h3>Congratulations</h3>
+    <div class="ticket">
+      Bonus ₹ <span id="bonus"></span>
+    </div>
+    <div>Auto close in 3s</div>
+  </div>
+</div>
+
+<script>
+let wallet=5000,time=30,period=202601060001,selected="";
+
+function updateWallet(){
+  document.getElementById("wallet").innerText=wallet;
+  document.getElementById("wallet2").innerText=wallet;
+}
+
+function bet(color){
+  let amt=+document.getElementById("amt").value;
+  if(wallet<amt) return alert("Low balance");
+  wallet-=amt;
+  updateWallet();
+  let colors=["Green","Red","Violet"];
+  let win=colors[Math.floor(Math.random()*3)];
+  if(win===color){
+    let bonus=amt*2;
+    wallet+=bonus;
+    updateWallet();
+    document.getElementById("bonus").innerText=bonus;
+    popup();
+  }
+}
+
+setInterval(()=>{
+  time--;
+  document.getElementById("timer").innerText=time;
+  if(time===0){
+    time=30;period++;
+    document.getElementById("period").innerText=period;
+  }
+},1000);
+
+function popup(){
+  let p=document.getElementById("popup");
+  p.style.display="flex";
+  setTimeout(()=>p.style.display="none",3000);
+}
+
+function deposit(){
+  wallet+=+document.getElementById("depAmt").value;
+  updateWallet();
+}
+
+function withdraw(){
+  let a=+document.getElementById("wdAmt").value;
+  if(wallet<a) return;
+  wallet-=a;
+  updateWallet();
+}
+
+function show(id,el){
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll(".nav div").forEach(n=>n.classList.remove("active"));
+  el.classList.add("active");
+}
+</script>
+
+</body>
+    </html>
